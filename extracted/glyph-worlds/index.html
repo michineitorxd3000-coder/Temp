@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glyph Worlds — gallery</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; display: block; }
+    #bar { position: fixed; left: 12px; top: 10px; display: flex; gap: 8px; align-items: center; font: 13px ui-monospace, Menlo, monospace; color: #fff; }
+    select, button { font: inherit; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; padding: 4px 8px; }
+    #today { opacity: .7; text-shadow: 0 0 4px #000; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="bar">
+    <select id="pick"><option value="spring">Spring — Enchanted Forest</option><option value="summer">Summer — Tropical Paradise</option><option value="autumn">Autumn — Golden Forest</option><option value="winter">Winter — Frozen Wilderness</option><option value="christmas">Christmas — Snowy Village</option><option value="halloween">Halloween — Haunted Forest</option><option value="thanksgiving">Thanksgiving — Harvest Countryside</option><option value="newyear">New Year's Eve — City Skyline</option><option value="july4">Independence Day — Lakeside Fireworks</option><option value="valentine">Valentine's Day — Sunset Hearts</option></select>
+    <button id="auto">Scene for today</button>
+    <span id="today"></span>
+  </div>
+  <script src="core/glyphs.js"></script>
+  <script src="core/engine.js"></script>
+  <script src="core/props.js"></script>
+  <script src="core/forest.js"></script>
+  <script src="core/fireworks.js"></script>
+  <script src="core/calendar.js"></script>
+  <script src="scenes/spring.js"></script><script src="scenes/summer.js"></script><script src="scenes/autumn.js"></script><script src="scenes/winter.js"></script>
+  <script src="scenes/christmas.js"></script><script src="scenes/halloween.js"></script><script src="scenes/thanksgiving.js"></script>
+  <script src="scenes/newyear.js"></script><script src="scenes/july4.js"></script><script src="scenes/valentine.js"></script>
+  <script>
+    var pick = document.getElementById('pick'), today = GlyphWorlds.calendar.sceneFor(new Date());
+    pick.value = location.hash.slice(1) in GlyphWorlds.scenes ? location.hash.slice(1) : today;
+    var ctl = GlyphWorlds.mount(document.getElementById('c'), pick.value, { loop: 60, fade: 2 });
+    document.getElementById('today').textContent = 'today \u2192 ' + today;
+    pick.onchange = function () { ctl.setScene(pick.value, 1.6); location.hash = pick.value; };
+    document.getElementById('auto').onclick = function () { pick.value = today; ctl.setScene(today, 1.6); };
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Independence Day — Lakeside Fireworks — Glyph Worlds test</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; display: block; }
+    #label { position: fixed; left: 12px; bottom: 10px; font: 12px ui-monospace, Menlo, monospace; color: #fff; opacity: .55; text-shadow: 0 0 4px #000; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="label">Independence Day — Lakeside Fireworks &middot; press D for fps, SPACE to pause</div>
+  <script src="core/glyphs.js"></script>
+  <script src="core/engine.js"></script>
+  <script src="core/props.js"></script>
+  <script src="core/forest.js"></script>
+  <script src="core/fireworks.js"></script>
+  <script src="scenes/july4.js"></script>
+  <script>
+    var ctl = GlyphWorlds.mount(document.getElementById('c'), 'july4', { loop: 60, fade: 2 });
+    var paused = false, label = document.getElementById('label'), shown = false, n = 0, t0 = performance.now();
+    addEventListener('keydown', function (e) {
+      if (e.code === 'Space') { paused = !paused; paused ? ctl.stop() : ctl.start(); }
+      if (e.key === 'd' || e.key === 'D') shown = !shown;
+    });
+    (function fps() { n++; var now = performance.now(); if (now - t0 > 1000) { if (shown) label.textContent = Math.round(n * 1000 / (now - t0)) + ' fps'; n = 0; t0 = now; } requestAnimationFrame(fps); })();
+  </script>
+</body>
+</html>
