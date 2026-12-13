@@ -1,0 +1,50 @@
+name: Extract uploaded ZIP
+on:
+  push:
+    paths:
+      - "glyph-worlds.zip"
+      - ".github/workflows/extract-zip.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract archive safely
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import zipfile
+
+          archive = Path("glyph-worlds.zip")
+          destination = Path("extracted")
+          destination.mkdir(exist_ok=True)
+
+          with ZipFile(archive) as z:
+              for item in z.infolist():
+                  target = (destination / item.filename).resolve()
+                  if not target.is_relative_to(destination.resolve()):
+                      raise SystemExit(f"Unsafe ZIP path: {item.filename}")
+              z.extractall(destination)
+
+          print("Extracted files:")
+          for path in sorted(destination.rglob("*")):
+              if path.is_file():
+                  print(path)
+          PY
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extracted/
+          if git diff --cached --quiet; then
+            echo "No extracted-file changes to commit."
+          else
+            git commit -m "Extract uploaded glyph worlds archive"
+            git push
+          fi
